@@ -1,0 +1,472 @@
+---
+title: "Classification_Plus_Regression"
+author: "Name    : Pradeep Kumar R
+         Roll no : 22BCS047
+         Dept&Sec: CSE & 'A'(4th Year)"
+date: "2025-08-24"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{python}
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, accuracy_score, confusion_matrix, classification_report
+
+from sklearn.linear_model import LinearRegression, Lasso, Ridge
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+print("Features (X):")
+print(X.head())
+print("\nTarget (y):")
+print(y.head())
+print("\nTarget Names:")
+print(wine.target_names)
+```
+```{python}
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+```
+#Logistic
+```{python}
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split
+
+wine = load_wine()
+X = wine.data
+y = wine.target
+target_names = wine.target_names
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+model = LogisticRegression(max_iter=5000)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred, target_names=target_names))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+unique_classes = np.unique(y)
+bar_width = 0.35
+x = np.arange(len(unique_classes))
+
+# Count actual and predicted
+actual_counts = [np.sum(y_test == cls) for cls in unique_classes]
+pred_counts = [np.sum(y_pred == cls) for cls in unique_classes]
+
+plt.figure(figsize=(8, 6))
+plt.bar(x - bar_width/2, actual_counts, bar_width, label="Actual")
+plt.bar(x + bar_width/2, pred_counts, bar_width, label="Predicted")
+
+plt.xlabel("Wine Classes")
+plt.ylabel("Count")
+plt.title("Predicted vs Actual (Logistic Regression)")
+plt.xticks(x, target_names, rotation=45)
+plt.legend()
+plt.show()
+
+```
+
+
+
+#Linear Reg
+
+```{python}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import confusion_matrix, mean_squared_error
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+
+lin_reg = LinearRegression()
+lin_reg.fit(X_train_scaled, y_train)
+
+y_pred_continuous = lin_reg.predict(X_test_scaled)
+
+
+plt.figure(figsize=(8, 6))
+plt.scatter(y_test, y_pred_continuous, alpha=0.7, edgecolors='k')
+
+plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red', linestyle='--', lw=2)
+
+plt.title("Linear Regression: Actual vs. Predicted Values")
+plt.xlabel("Actual Values (True Classes)")
+plt.ylabel("Predicted Values (Continuous Output)")
+plt.grid(True)
+plt.show()
+
+
+
+mse = mean_squared_error(y_test, y_pred_continuous)
+print(f"\nModel's Mean Squared Error: {mse:.4f}")
+```
+#Lasso
+
+```{python}
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Lasso  
+from sklearn.metrics import confusion_matrix, mean_squared_error
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+lasso_reg = Lasso(alpha=0.1, random_state=42)
+lasso_reg.fit(X_train_scaled, y_train)
+
+
+y_pred_continuous = lasso_reg.predict(X_test_scaled)
+
+print("Displaying Visualization 1: Actual vs. Predicted Scatter Plot...")
+
+plt.figure(figsize=(8, 6))
+plt.scatter(y_test, y_pred_continuous, alpha=0.7, edgecolors='k', color='orange')
+
+# Add a reference line for perfect prediction
+plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red', linestyle='--', lw=2)
+
+plt.title("Lasso Regression: Actual vs. Predicted Values")
+plt.xlabel("Actual Values (True Classes)")
+plt.ylabel("Predicted Values (Continuous Output)")
+plt.grid(True)
+plt.show()
+
+mse = mean_squared_error(y_test, y_pred_continuous)
+print(f"\nModel's Mean Squared Error: {mse:.4f}")
+
+
+coef_count = np.sum(lasso_reg.coef_ != 0)
+print(f"Lasso selected {coef_count} out of {X.shape[1]} features.")
+```
+#Ridge 
+```{python}
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge  # Changed from Lasso to Ridge
+from sklearn.metrics import confusion_matrix, mean_squared_error
+
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+ridge_reg = Ridge(alpha=1.0, random_state=42)
+ridge_reg.fit(X_train_scaled, y_train)
+
+y_pred_continuous = ridge_reg.predict(X_test_scaled)
+
+print("Displaying Visualization 1: Actual vs. Predicted Scatter Plot...")
+
+plt.figure(figsize=(8, 6))
+plt.scatter(y_test, y_pred_continuous, alpha=0.7, edgecolors='k', color='green')
+
+plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red', linestyle='--', lw=2)
+
+plt.title("Ridge Regression: Actual vs. Predicted Values")
+plt.xlabel("Actual Values (True Classes)")
+plt.ylabel("Predicted Values (Continuous Output)")
+plt.grid(True)
+plt.show()
+
+mse = mean_squared_error(y_test, y_pred_continuous)
+print(f"\nModel's Mean Squared Error: {mse:.4f}")
+```
+#SVM
+```{python}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.decomposition import PCA
+from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+pca = PCA(n_components=2)
+X_train_pca = pca.fit_transform(X_train_scaled)
+X_test_pca = pca.transform(X_test_scaled)
+
+svm_clf = SVC(kernel='linear', random_state=42)
+svm_clf.fit(X_train_pca, y_train)
+
+y_pred_class = svm_clf.predict(X_test_pca)
+
+print("="*50)
+print("SVM Model Performance Metrics")
+print("="*50)
+print(f"Accuracy Score: {accuracy_score(y_test, y_pred_class):.4f}\n")
+print("Classification Report:")
+print(classification_report(y_test, y_pred_class, target_names=wine.target_names))
+print("="*50)
+
+print("\nDisplaying Visualization 1: SVM Decision Boundary with Hyperplanes...")
+
+x_min, x_max = X_test_pca[:, 0].min() - 1, X_test_pca[:, 0].max() + 1
+y_min, y_max = X_test_pca[:, 1].min() - 1, X_test_pca[:, 1].max() + 1
+xx, yy = np.meshgrid(np.linspace(x_min, x_max, 300),
+                     np.linspace(y_min, y_max, 300))
+
+Z = svm_clf.predict(np.c_[xx.ravel(), yy.ravel()])
+Z = Z.reshape(xx.shape)
+
+plt.figure(figsize=(8, 6))
+plt.contourf(xx, yy, Z, alpha=0.3, cmap="Set1")
+sns.scatterplot(x=X_test_pca[:, 0], y=X_test_pca[:, 1],
+                hue=y_pred_class, palette="Set1", s=80, edgecolor='k')
+plt.title("SVM: Decision Boundary and Hyperplanes (PCA 2D)")
+plt.xlabel("PCA Component 1")
+plt.ylabel("PCA Component 2")
+plt.legend(title="Predicted Class", labels=wine.target_names)
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.show()
+
+print("\nDisplaying Visualization 2: Confusion Matrix Heatmap...")
+
+cm = confusion_matrix(y_test, y_pred_class)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Purples',
+            xticklabels=wine.target_names,
+            yticklabels=wine.target_names)
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Confusion Matrix for SVM")
+plt.show()
+
+```
+#KNN
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.decomposition import PCA
+from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+knn_clf = KNeighborsClassifier(n_neighbors=5)
+knn_clf.fit(X_train_scaled, y_train)
+
+y_pred_class = knn_clf.predict(X_test_scaled)
+
+print("="*50)
+print("KNN Model Performance Metrics (k=5)")
+print("="*50)
+print(f"Accuracy Score: {accuracy_score(y_test, y_pred_class):.4f}\n")
+print("Classification Report:")
+print(classification_report(y_test, y_pred_class, target_names=wine.target_names))
+print("="*50)
+
+print("\nDisplaying Visualization 1: Clustering of Points (PCA 2D)...")
+
+pca = PCA(n_components=2)
+X_test_pca = pca.fit_transform(X_test_scaled)
+
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=X_test_pca[:, 0], y=X_test_pca[:, 1],
+                hue=y_pred_class, palette="Set1", s=80, edgecolor='k', alpha=0.8)
+
+plt.title("KNN: Clustering of Test Points (Predicted Classes)")
+plt.xlabel("PCA Component 1")
+plt.ylabel("PCA Component 2")
+plt.legend(title="Predicted Class", labels=wine.target_names)
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.show()
+
+print("\nDisplaying Visualization 2: Confusion Matrix Heatmap...")
+
+cm = confusion_matrix(y_test, y_pred_class)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='GnBu',
+            xticklabels=wine.target_names,
+            yticklabels=wine.target_names)
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Confusion Matrix for KNN")
+plt.show()
+
+
+```
+#Decision Tree
+```{python}
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree # Import Decision Tree and its plotting tool
+
+from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
+
+wine = load_wine()
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+dt_clf = DecisionTreeClassifier(max_depth=5, random_state=42)
+dt_clf.fit(X_train, y_train)
+
+y_pred_class = dt_clf.predict(X_test)
+
+print("="*50)
+print("Decision Tree Model Performance Metrics")
+print("="*50)
+print(f"Accuracy Score: {accuracy_score(y_test, y_pred_class):.4f}\n")
+
+print("Classification Report:")
+print(classification_report(y_test, y_pred_class, target_names=wine.target_names))
+print("="*50)
+
+
+print("\nDisplaying Visualization 1: Actual vs. Predicted Scatter Plot...")
+
+jitter = 0.1
+y_test_jitter = y_test + np.random.rand(len(y_test)) * jitter - (jitter / 2)
+y_pred_jitter = y_pred_class + np.random.rand(len(y_pred_class)) * jitter - (jitter / 2)
+
+plt.figure(figsize=(8, 6))
+plt.scatter(y_test_jitter, y_pred_jitter, alpha=0.6, edgecolors='k', color='brown')
+
+plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red', linestyle='--', lw=2)
+
+plt.title("Decision Tree: Actual vs. Predicted Values (with Jitter)")
+plt.xlabel("Actual Values (True Classes)")
+plt.ylabel("Predicted Values (Predicted Classes)")
+plt.xticks([0, 1, 2])
+plt.yticks([0, 1, 2])
+plt.grid(True)
+plt.show()
+
+print("\nDisplaying Visualization 2: Confusion Matrix Heatmap...")
+
+cm = confusion_matrix(y_test, y_pred_class)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='YlOrBr',
+            xticklabels=wine.target_names,
+            yticklabels=wine.target_names)
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Confusion Matrix for Decision Tree")
+plt.show()
+
+print("\nDisplaying Visualization 3: Decision Tree Structure...")
+
+plt.figure(figsize=(20, 12))
+plot_tree(dt_clf,
+          filled=True,
+          feature_names=wine.feature_names,
+          class_names=wine.target_names,
+          rounded=True,
+          fontsize=10)
+plt.title("Decision Tree Learned Structure")
+plt.show()
+```
+
